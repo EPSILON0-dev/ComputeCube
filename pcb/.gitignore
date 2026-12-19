@@ -1,3 +1,6 @@
+gerber/*
 _autosave*
 *.lck
 *-backups
+*.zip
+~*
