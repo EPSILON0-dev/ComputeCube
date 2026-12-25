@@ -1,0 +1,12 @@
+[submodule "firmware/linux"]
+	path = firmware/linux
+	url = https://github.com/torvalds/linux
+[submodule "firmware/u-boot"]
+	path = firmware/u-boot
+	url = https://github.com/u-boot/u-boot
+[submodule "firmware/crosstool-ng"]
+	path = firmware/crosstool-ng
+	url = https://github.com/crosstool-ng/crosstool-ng
+[submodule "firmware/opensbi"]
+	path = firmware/opensbi
+	url = https://github.com/riscv-software-src/opensbi

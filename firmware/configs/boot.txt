@@ -1,0 +1,1 @@
+ccboot=echo ComputeCube boot.txt loaded successfully
