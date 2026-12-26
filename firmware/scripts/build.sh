@@ -112,9 +112,8 @@ build_rootfs()
     mkdir -p "$ROOTFS"
     tar -xzf "$WORK_DIR/$ALPINE_ROOTFS" -C "$ROOTFS"
     tar --warning=no-unknown-keyword -xzf "$WORK_DIR/$APK_TOOLS" -C "$WORK_DIR" sbin/apk.static
-    "$WORK_DIR/sbin/apk.static" --root "$ROOTFS" --arch riscv64 \
-        --no-cache --no-scripts add openssh-server openssh-keygen \
-        sfdisk partx e2fsprogs-extra
+    xargs "$WORK_DIR/sbin/apk.static" --root "$ROOTFS" --arch riscv64 \
+        --no-cache --no-scripts add < configs/alpine-packages.txt
 
     cp -R configs/overlay/. "$ROOTFS/"
     PASSWORD=$(echo computecube | openssl passwd -6 -stdin)

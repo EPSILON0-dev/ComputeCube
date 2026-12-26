@@ -1,0 +1,13 @@
+openssh-server
+openssh-keygen
+openssh-client-default
+sfdisk
+partx
+e2fsprogs-extra
+vim
+curl
+htop
+less
+lua5.4
+python3
+file
