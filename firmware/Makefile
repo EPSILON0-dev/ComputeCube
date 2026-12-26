@@ -14,6 +14,8 @@ FSBL_BLCP_2ND       ?=
 OPENSBI_DYNAMIC     := $(OSBI_DIR)/build/platform/generic/firmware/fw_dynamic.bin
 UBOOT_DIR           := $(shell pwd)/u-boot
 UBOOT_CONFIG		:= $(shell pwd)/configs/uboot-config 
+KERNEL_DIR          := $(shell pwd)/linux
+KERNEL_CONFIG       := $(shell pwd)/configs/kernel-config
 OUTPUT_DIR		:= $(shell pwd)/output
 
 all: fsbl
@@ -134,6 +136,60 @@ fsbl-clean:
 		O=$(FSBL_OUTPUT_DIR)
 
 .PHONY: fsbl fsbl-clean
+
+######################################################################
+# Kernel Device tree
+######################################################################
+
+kernel-dtb:
+	mkdir -p $(OUTPUT_DIR)
+	cpp -nostdinc \
+		-I "$(KERNEL_DIR)/arch/riscv/boot/dts/sophgo" \
+		-I "$(KERNEL_DIR)/include" \
+		-undef -x assembler-with-cpp \
+		$(CONFIG_DIR)/kernel.dts | \
+		dtc \
+		-I dts \
+		-O dtb \
+		-o $(OUTPUT_DIR)/kernel.dtb
+
+.PHONY: kernel-dtb
+
+######################################################################
+# Linux Kernel
+######################################################################
+
+KERNEL_BUILD_OPTS := \
+	CROSS_COMPILE=$(TOOLCHAIN_PREFIX) \
+	CC=$(TOOLCHAIN_PREFIX)gcc \
+	ARCH=riscv
+
+kernel: kernel-dtb
+	cp $(CONFIG_DIR)/kernel-config $(KERNEL_DIR)/.config
+	make -C $(KERNEL_DIR) $(KERNEL_BUILD_OPTS) olddefconfig
+	make -C $(KERNEL_DIR) $(KERNEL_BUILD_OPTS) -j`nproc`
+	cp $(KERNEL_DIR)/arch/riscv/boot/Image \
+		$(KERNEL_DIR)/arch/riscv/boot/Image.gz \
+		$(OUTPUT_DIR)
+
+kernel-config:
+	cp $(CONFIG_DIR)/kernel-config $(KERNEL_DIR)/.config
+	make -C $(KERNEL_DIR) $(KERNEL_BUILD_OPTS) menuconfig
+	cp $(KERNEL_DIR)/.config $(CONFIG_DIR)/kernel-config
+
+kernel-clean:
+	make -C $(KERNEL_DIR) clean
+
+.PHONY: kernel kernel-config kernel-clean
+
+######################################################################
+# SD Card Image
+######################################################################
+
+image: fsbl kernel
+	./scripts/build.sh image
+
+.PHONY: image
 
 ######################################################################
 # Clean

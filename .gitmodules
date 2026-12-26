@@ -1,12 +1,16 @@
 [submodule "firmware/linux"]
 	path = firmware/linux
 	url = https://github.com/torvalds/linux
+	commit = e457975f8ddb92f7d22a13d6539e5eb6400216d9
 [submodule "firmware/u-boot"]
 	path = firmware/u-boot
 	url = https://github.com/u-boot/u-boot
+	commit = 901903cd41243df6d3c0a724cfe50d504e87ec3b
 [submodule "firmware/crosstool-ng"]
 	path = firmware/crosstool-ng
 	url = https://github.com/crosstool-ng/crosstool-ng
+	commit = f2fa51d9dbc47b5c1b8191af4eab003265c2812d
 [submodule "firmware/opensbi"]
 	path = firmware/opensbi
 	url = https://github.com/riscv-software-src/opensbi
+	commit = a34d93c3910e884d8d9ac314a264cd3b68158f29

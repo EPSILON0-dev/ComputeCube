@@ -1,0 +1,23 @@
+#!/bin/sh
+
+set -eu
+
+DISK=/dev/mmcblk0
+PARTITION=/dev/mmcblk0p2
+START=$(cat /sys/class/block/mmcblk0p2/start)
+SIZE=$(cat /sys/class/block/mmcblk0p2/size)
+SECTORS=$(cat /sys/class/block/mmcblk0/size)
+
+# Only extend partition 2 of the ComputeCube SD layout.
+[ "$START" -eq 67584 ]
+[ ! -e /sys/class/block/mmcblk0p3 ]
+[ ! -e /sys/class/block/mmcblk0p4 ]
+
+if [ "$((START + SIZE))" -lt "$SECTORS" ]; then
+    echo "$START, $((SECTORS - START))" | sfdisk --no-reread --no-tell-kernel \
+        --wipe never --wipe-partitions never -N 2 "$DISK"
+    partx -u -n 2 "$DISK"
+fi
+
+resize2fs "$PARTITION"
+touch /etc/.rootfs-grown

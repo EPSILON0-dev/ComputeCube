@@ -1,1 +1,1 @@
-ccboot=echo ComputeCube boot.txt loaded successfully
+ccboot=echo Booting ComputeCube Alpine Linux && setenv bootargs console=ttyS0,115200 earlycon=sbi root=/dev/mmcblk0p2 rootfstype=ext4 rootwait rw && load mmc 0:1 ${kernel_addr_r} Image && load mmc 0:1 ${fdt_addr_r} kernel.dtb && booti ${kernel_addr_r} - ${fdt_addr_r}

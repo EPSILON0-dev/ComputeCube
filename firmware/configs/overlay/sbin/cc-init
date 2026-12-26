@@ -1,0 +1,21 @@
+#!/bin/sh
+
+export PATH=/sbin:/usr/sbin:/bin:/usr/bin
+
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t tmpfs tmpfs /run
+mount -t tmpfs tmpfs /tmp -o mode=1777
+mkdir -p /dev/pts /dev/shm
+mount -t devpts devpts /dev/pts -o gid=5,mode=620
+mount -t tmpfs tmpfs /dev/shm -o mode=1777
+hostname computecube
+
+if [ ! -e /etc/.rootfs-grown ]; then
+    /sbin/cc-grow-root || echo "Root filesystem resize failed, retrying next boot"
+fi
+
+ip link set lo up
+ip link set eth0 up
+udhcpc -b -i eth0 -p /run/udhcpc.pid
+ssh-keygen -A && /usr/sbin/sshd -e
